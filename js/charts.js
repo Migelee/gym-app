@@ -176,7 +176,7 @@ const Charts = (() => {
       if (!r) return null;
       return {
         x: r.x + r.bw / 2, y: r.y,
-        lines: ['Week of ' + r.b.label + '  ·  ' + yFmt(r.b.value), r.b.sub || '']
+        lines: [(opts.prefix ?? 'Week of ') + r.b.label + '  ·  ' + yFmt(r.b.value), r.b.sub || '']
       };
     });
   }
@@ -197,7 +197,7 @@ const Charts = (() => {
       canvas.parentElement.style.position = 'relative';
       canvas.parentElement.appendChild(tip);
     }
-    canvas.onmousemove = evt => {
+    const show = evt => {
       const hit = hitFn(evt);
       if (!hit) { tip.classList.add('hidden'); redrawCross(canvas, null); return; }
       tip.innerHTML = hit.lines.filter(Boolean).map((l, i) =>
@@ -208,7 +208,8 @@ const Charts = (() => {
       tip.style.left = left + 'px';
       tip.style.top = Math.max(2, hit.y - tip.offsetHeight - 10) + 'px';
     };
-    canvas.onmouseleave = () => tip.classList.add('hidden');
+    canvas.onpointermove = show; canvas.onpointerdown = show;
+    canvas.onpointerleave = evt => { if (evt.pointerType === 'mouse') tip.classList.add('hidden'); };
   }
   function redrawCross() { /* crosshair kept simple: marker + tooltip only */ }
 

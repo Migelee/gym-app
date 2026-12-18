@@ -190,3 +190,42 @@ function heatColor(sets) {
   if (!lvl.next) return lvl.color;
   return hexLerp(lvl.color, lvl.next.color, lvl.progress);
 }
+
+/* ---- recovery ----
+   Hours for a muscle to fully recover from a hard session. Big muscles
+   and those loaded by heavy compounds take longer. */
+const RECOVERY_HOURS = {
+  chest: 60, shoulders: 48, traps: 48, biceps: 48, triceps: 48, forearms: 36,
+  abs: 36, obliques: 36, lats: 60, 'upper-back': 60, 'lower-back': 72,
+  glutes: 72, quads: 72, hamstrings: 72, adductors: 60, calves: 36, neck: 36, cardio: 24
+};
+
+/* Readiness uses the reserved status colors (always shown with a label). */
+const RECOVERY_STATES = [
+  { min: 0.85, name: 'Ready',      color: '#0ca30c' },
+  { min: 0.5,  name: 'Recovering', color: '#fab219' },
+  { min: 0,    name: 'Fatigued',   color: '#d03b3b' }
+];
+function recoveryState(r) { return RECOVERY_STATES.find(s => r >= s.min); }
+function recoveryColor(r) {
+  // the state color, darkened slightly the further a muscle is from the next state
+  if (r >= 0.85) return '#0ca30c';
+  if (r >= 0.5) return hexLerp('#b07a0c', '#fab219', (r - 0.5) / 0.35);
+  return hexLerp('#8f2424', '#d03b3b', r / 0.5);
+}
+
+/* Weekly volume target: 10-20 hard sets per muscle per week is the
+   commonly recommended range for growth. */
+const WEEK_TARGET = 10, WEEK_MAX = 20;
+const WEEK_LEVELS = [
+  { sets: 0,  name: 'None',         color: '#2c2c2a' },
+  { sets: 1,  name: 'Started',      color: '#4a4da0' },
+  { sets: 5,  name: 'Halfway',      color: '#1e8cb0' },
+  { sets: 10, name: 'Target hit',   color: '#18a86b' },
+  { sets: 20, name: 'Max volume',   color: '#ffdf0f' }
+];
+function weekColor(sets) {
+  let i = 0; WEEK_LEVELS.forEach((l, j) => { if (sets >= l.sets) i = j; });
+  const a = WEEK_LEVELS[i], b = WEEK_LEVELS[i + 1];
+  return b ? hexLerp(a.color, b.color, (sets - a.sets) / (b.sets - a.sets)) : a.color;
+}
